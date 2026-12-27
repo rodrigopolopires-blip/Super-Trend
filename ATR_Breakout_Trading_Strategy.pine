@@ -16,9 +16,9 @@ maClose = ta.sma(close, trendPeriod)
 isUpTrend = close > maClose
 isDnTrend = close < maClose
 
-// Breakout Levels
-breakUpLevel = high + (atrVal * atrMult)
-breakDnLevel = low - (atrVal * atrMult)
+// Breakout Levels use the previous bar to avoid comparing close with its own high/low
+breakUpLevel = high[1] + (atrVal[1] * atrMult)
+breakDnLevel = low[1] - (atrVal[1] * atrMult)
 
 // SuperTrend
 [supertrend, stDirection] = ta.supertrend(atrMult, atrPeriod)
@@ -34,9 +34,11 @@ if buySignal
 if sellSignal
     strategy.entry("SHORT", strategy.short)
 
-// Exit with TP and SL
-strategy.exit("LONG_EXIT", "LONG", profit=tpPoints, loss=slPoints)
-strategy.exit("SHORT_EXIT", "SHORT", profit=tpPoints, loss=slPoints)
+// strategy.exit profit/loss values are ticks; inputs are price points.
+tpTicks = math.max(1, int(math.round(tpPoints / syminfo.mintick)))
+slTicks = math.max(1, int(math.round(slPoints / syminfo.mintick)))
+strategy.exit("LONG_EXIT", "LONG", profit=tpTicks, loss=slTicks)
+strategy.exit("SHORT_EXIT", "SHORT", profit=tpTicks, loss=slTicks)
 
 // ========== ALERTS ==========
 if buySignal
@@ -56,5 +58,5 @@ plot(stDirection > 0 ? supertrend : na, "SuperTrend Down", color.new(color.red, 
 plot(maClose, "Trend MA", color.new(color.gray, 40), linewidth=2)
 
 // Entry Signals
-plotshape(buySignal, title="BUY", style=shape.labelup, location=location.belowbar, color=color.new(color.red, 0), text="BUY", textcolor=color.white, size=size.small)
-plotshape(sellSignal, title="SELL", style=shape.labeldown, location=location.abovebar, color=color.new(color.green, 0), text="SELL", textcolor=color.white, size=size.small)
+plotshape(buySignal, title="BUY", style=shape.labelup, location=location.belowbar, color=color.new(color.green, 0), text="BUY", textcolor=color.white, size=size.small)
+plotshape(sellSignal, title="SELL", style=shape.labeldown, location=location.abovebar, color=color.new(color.red, 0), text="SELL", textcolor=color.white, size=size.small)
